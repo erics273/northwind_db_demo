@@ -1,6 +1,7 @@
 package com.pluralsight;
 
-import java.awt.*;
+import org.apache.commons.dbcp2.BasicDataSource;
+
 import java.util.Scanner;
 import java.sql.*;
 
@@ -13,7 +14,7 @@ public class App {
         if(args.length != 2){
             //display a message to the user
             System.out.println("Application needs two args to run: A username and a password for the db");
-            //exit the app due to failure because we dont have a username and password from the command line
+            //exit the app due to failure because we don't have a username and password from the command line
             System.exit(1);
         }
 
@@ -24,7 +25,18 @@ public class App {
         //create a scanner to ask the user some questions from our menu
         Scanner myScanner = new Scanner(System.in);
 
-        try (Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/northwind", username, password)){
+
+        //get the connection from the datasource
+        try (
+                //create the basic datasource
+                BasicDataSource basicDataSource = new BasicDataSource();
+            ){
+
+            //set it's configuration
+            basicDataSource.setUrl("jdbc:mysql://localhost:3306/northwind");
+            basicDataSource.setUsername(username);
+            basicDataSource.setPassword(password);
+
 
             while(true){
 
@@ -39,16 +51,16 @@ public class App {
 
                 switch (myScanner.nextInt()){
                     case 1:
-                        displayAllProducts(connection);
+                        displayAllProducts(basicDataSource);
                         break;
                     case 2:
-                        displayAllCustomers(connection);
+                        displayAllCustomers(basicDataSource);
                         break;
                     case 3:
-                        displayAllEmployees(connection);
+                        displayAllEmployees(basicDataSource);
                         break;
                     case 4:
-                        displayAllSuppliers(connection);
+                        displayAllSuppliers(basicDataSource);
                         break;
                     case 0:
                         System.out.println("Goodbye!");
@@ -66,17 +78,20 @@ public class App {
 
     }
 
-    public static void displayAllProducts(Connection connection){
+    public static void displayAllProducts(BasicDataSource basicDataSource){
 
         //we gots to try to run a query and get the results with a prepared statement
         try(
+                //get a connection from the pool
+                Connection connection = basicDataSource.getConnection();
 
                 //create the prepared statment using the passed in connection
                 PreparedStatement preparedStatement = connection.prepareStatement("""
                         SELECT
                             ProductName,
                             UnitPrice,
-                            UnitsInStock
+                            UnitsInStock,
+                            (UnitPrice * UnitsInStock) AS InventoryValue
                         FROM
                             Products
                         ORDER BY
@@ -84,13 +99,19 @@ public class App {
                         """
                 );
 
-                //get the results from the query
-                ResultSet results = preparedStatement.executeQuery();
+
+
 
         ){
 
-            //print the results
-            printResults(results);
+            try( ResultSet results = preparedStatement.executeQuery()){
+                //print the results
+                printResults(results);
+            }catch(SQLException e){
+                System.out.println("stuff hit the fan");
+            }
+
+
 
         }catch (SQLException e){
             System.out.println("Could not get all the products");
@@ -99,9 +120,12 @@ public class App {
 
     }
 
-    public static void displayAllCustomers(Connection connection){
+    public static void displayAllCustomers(BasicDataSource basicDataSource){
         //we gots to try to run a query and get the results with a prepared statement
         try(
+
+                //get a connection from the pool
+                Connection connection = basicDataSource.getConnection();
 
                 //create the prepared statment using the passed in connection
                 PreparedStatement preparedStatement = connection.prepareStatement("""
@@ -132,9 +156,12 @@ public class App {
         }
     }
 
-    public static void displayAllEmployees(Connection connection){
+    public static void displayAllEmployees(BasicDataSource basicDataSource){
         //we gots to try to run a query and get the results with a prepared statement
         try(
+
+                //get a connection from the pool
+                Connection connection = basicDataSource.getConnection();
 
                 //create the prepared statment using the passed in connection
                 PreparedStatement preparedStatement = connection.prepareStatement("""
@@ -164,9 +191,11 @@ public class App {
         }
     }
 
-    public static void displayAllSuppliers(Connection connection){
+    public static void displayAllSuppliers(BasicDataSource basicDataSource){
         //we gots to try to run a query and get the results with a prepared statement
         try(
+                //get a connection from the pool
+                Connection connection = basicDataSource.getConnection();
 
                 //create the prepared statment using the passed in connection
                 PreparedStatement preparedStatement = connection.prepareStatement("""
