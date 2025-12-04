@@ -1,7 +1,10 @@
 package com.pluralsight;
 
+import com.pluralsight.dao.ProductDao;
+import com.pluralsight.models.Product;
 import org.apache.commons.dbcp2.BasicDataSource;
 
+import java.util.ArrayList;
 import java.util.Scanner;
 import java.sql.*;
 
@@ -37,6 +40,11 @@ public class App {
             basicDataSource.setUsername(username);
             basicDataSource.setPassword(password);
 
+            ProductDao productDao = new ProductDao(basicDataSource);
+
+            Product someProduct = productDao.getProductByID(1);
+
+            System.out.println(someProduct);
 
             while(true){
 
@@ -51,7 +59,7 @@ public class App {
 
                 switch (myScanner.nextInt()){
                     case 1:
-                        displayAllProducts(basicDataSource);
+                        displayAllProducts(productDao);
                         break;
                     case 2:
                         displayAllCustomers(basicDataSource);
@@ -78,47 +86,14 @@ public class App {
 
     }
 
-    public static void displayAllProducts(BasicDataSource basicDataSource){
+    //using the product dao
+    public static void displayAllProducts(ProductDao productDao){
 
-        //we gots to try to run a query and get the results with a prepared statement
-        try(
-                //get a connection from the pool
-                Connection connection = basicDataSource.getConnection();
-
-                //create the prepared statment using the passed in connection
-                PreparedStatement preparedStatement = connection.prepareStatement("""
-                        SELECT
-                            ProductName,
-                            UnitPrice,
-                            UnitsInStock,
-                            (UnitPrice * UnitsInStock) AS InventoryValue
-                        FROM
-                            Products
-                        ORDER BY
-                            ProductName
-                        """
-                );
-
-
-
-
-        ){
-
-            try( ResultSet results = preparedStatement.executeQuery()){
-                //print the results
-                printResults(results);
-            }catch(SQLException e){
-                System.out.println("stuff hit the fan");
-            }
-
-
-
-        }catch (SQLException e){
-            System.out.println("Could not get all the products");
-            System.exit(1);
-        }
+        ArrayList<Product> products = productDao.getAllProducts();
+        products.forEach(System.out::println);
 
     }
+
 
     public static void displayAllCustomers(BasicDataSource basicDataSource){
         //we gots to try to run a query and get the results with a prepared statement
