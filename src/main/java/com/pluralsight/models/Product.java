@@ -14,6 +14,10 @@ public class Product {
         UnitsInStock = unitsInStock;
     }
 
+    public String getProductName() {
+        return productName;
+    }
+
     //to String to print out the product details
     @Override
     public String toString() {

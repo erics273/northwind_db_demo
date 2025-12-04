@@ -4,10 +4,7 @@ package com.pluralsight.dao;
 import com.pluralsight.models.Product;
 
 import javax.sql.DataSource;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 
 public class ProductDao {
@@ -134,6 +131,139 @@ public class ProductDao {
 
         //return the product
         return product;
+
+    }
+
+    public int addProduct(Product product){
+
+        int rows = 0;
+
+        //we got to try to run a query and get the results with a prepared statement
+        try(
+                //get a connection from the pool
+                Connection connection = this.dataSource.getConnection();
+
+                //create the prepared statment using the passed in connection
+                PreparedStatement preparedStatement = connection.prepareStatement("""
+                       INSERT INTO Products (ProductName) VALUES (?);
+                       """
+                );
+
+        ){
+
+            preparedStatement.setString(1, product.getProductName());
+
+            rows = preparedStatement.executeUpdate();
+
+
+        }catch (SQLException e){
+            System.out.println("Could not get all the products");
+            System.exit(1);
+        }
+
+        return rows;
+
+    }
+
+    public int addProductAndDisplayKeys(Product product){
+
+        int rows = 0;
+
+        //we got to try to run a query and get the results with a prepared statement
+        try(
+                //get a connection from the pool
+                Connection connection = this.dataSource.getConnection();
+
+                //create the prepared statment using the passed in connection
+                PreparedStatement preparedStatement = connection.prepareStatement("INSERT INTO Products (ProductName) VALUES (?);", Statement.RETURN_GENERATED_KEYS
+
+                );
+
+        ){
+
+            preparedStatement.setString(1, product.getProductName());
+
+            rows = preparedStatement.executeUpdate();
+
+            try (ResultSet keys = preparedStatement.getGeneratedKeys()){
+                // Iterate through the primary keys that were generated
+                while (keys.next()) {
+                    System.out.printf("%d key was added\n",
+                            keys.getLong(1));
+                }
+
+            }
+
+
+        }catch (SQLException e){
+            System.out.println("Could not get all the products");
+            System.exit(1);
+        }
+
+        return rows;
+
+    }
+
+    public int updateProductName(String productName, int productID){
+
+        int rows = 0;
+
+        //we got to try to run a query and get the results with a prepared statement
+        try(
+                //get a connection from the pool
+                Connection connection = this.dataSource.getConnection();
+
+                //create the prepared statment using the passed in connection
+                PreparedStatement preparedStatement = connection.prepareStatement("""
+                       UPDATE Products SET ProductName = ? WHERE ProductID = ?;
+                       """
+                );
+
+        ){
+
+            preparedStatement.setString(1, productName);
+            preparedStatement.setInt(2, productID);
+
+            rows = preparedStatement.executeUpdate();
+
+
+        }catch (SQLException e){
+            System.out.println("Could not get all the products");
+            System.exit(1);
+        }
+
+        return rows;
+
+    }
+
+    public int deleteProduct(int productID){
+
+        int rows = 0;
+
+        //we got to try to run a query and get the results with a prepared statement
+        try(
+                //get a connection from the pool
+                Connection connection = this.dataSource.getConnection();
+
+                //create the prepared statment using the passed in connection
+                PreparedStatement preparedStatement = connection.prepareStatement("""
+                       DELETE FROM Products WHERE ProductID = ?;
+                       """
+                );
+
+        ){
+
+            preparedStatement.setInt(1, productID);
+
+            rows = preparedStatement.executeUpdate();
+
+
+        }catch (SQLException e){
+            System.out.println("Could not get all the products");
+            System.exit(1);
+        }
+
+        return rows;
 
     }
 

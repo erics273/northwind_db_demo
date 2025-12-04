@@ -46,6 +46,22 @@ public class App {
             Product someProduct = productDao.getProductByID(1);
             System.out.println(someProduct);
 
+
+            //some demo code to create and add a product to the DB
+            Product theProduct = new Product("My Awesome Product", 49.99, 5);
+            System.out.println(productDao.addProduct(theProduct));
+
+            //some demo code to create and add a product to the DB
+            Product theOtherProduct = new Product("My Awesome Product with keys", 49.99, 5);
+            System.out.println(productDao.addProductAndDisplayKeys(theOtherProduct));
+
+            //some demo code to show an update on a product
+            System.out.println(productDao.updateProductName("Jazzy", 82));
+
+            //some demo code to show how to delete a product
+            System.out.println(productDao.deleteProduct(82));
+
+
             while(true){
 
                 System.out.println("""
