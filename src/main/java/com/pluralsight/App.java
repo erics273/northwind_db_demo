@@ -42,8 +42,8 @@ public class App {
 
             ProductDao productDao = new ProductDao(basicDataSource);
 
+            //some demo code showing the getByID method in the dao. It is random that I put it here
             Product someProduct = productDao.getProductByID(1);
-
             System.out.println(someProduct);
 
             while(true){
